@@ -1,13 +1,12 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="디지털트윈 시뮬레이터 기반 카메라 파라미터 탐색을 통한 Real-to-Sim 카메라 정렬 연구 소개" />
+  <meta name="description" content="Master's thesis by Eun-Seong Ko, Pusan National University: joint refinement of camera pose and focal length against a digital twin with visual and geometric alignment scores and Bayesian optimization." />
   <meta name="theme-color" content="#f6f5f0" />
-  <title>Real-to-Sim Camera Alignment | Research</title>
+  <title>Bayesian Optimization for Digital Twin Camera Pose and Focal Length Estimation via Visual-Geometric Alignment</title>
   <style>
-    /* ====== 디자인 설정: 색상을 바꾸고 싶다면 이 변수만 수정하세요. ====== */
     :root {
       --bg: #f6f5f0;
       --paper: #fffefa;
@@ -20,106 +19,379 @@
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif; font-size: 16px; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; }
-    .page { max-width: var(--max-width); margin: 0 auto; padding: 0 50px; }
-    .topbar { min-height: 88px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); gap: 18px; }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.025em; font-size: 14px; }
-    .brand-mark { display: inline-grid; place-items: center; width: 36px; height: 36px; color: var(--paper); background: var(--text); border-radius: 10px; font-weight: 700; font-size: 12px; letter-spacing: -.05em; }
-    .top-note { color: var(--secondary); font-size: 12px; letter-spacing: .09em; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
-    .hero { padding: 110px 0 93px; position: relative; }
-    .eyebrow { display: flex; align-items: center; gap: 11px; font-size: 12px; color: var(--accent); font-weight: 750; letter-spacing: .17em; text-transform: uppercase; }
-    .eyebrow::before { content: ""; width: 26px; height: 2px; background: var(--accent); }
-    h1 { font-size: clamp(36px, 4.6vw, 61px); letter-spacing: -.065em; line-height: 1.39; font-weight: 760; margin: 26px 0 21px; max-width: 920px; word-break: keep-all; }
-    .english-title { max-width: 840px; color: #5a6966; font-family: Georgia, "Times New Roman", serif; font-size: clamp(17px, 2vw, 23px); font-weight: normal; line-height: 1.55; letter-spacing: -.01em; }
-    .hero-bottom { display: flex; align-items: center; gap: 15px; padding-top: 38px; margin-top: 56px; border-top: 1px solid var(--line); }
-    .hero-label { text-transform: uppercase; color: #71807b; font-size: 11px; letter-spacing: .14em; font-weight: 750; }
-    .dot { width: 5px; height: 5px; border-radius: 50%; background: #9aa8a0; }
-    .hero-category { font-size: 13px; font-weight: 600; color: var(--secondary); }
-    .content { border-top: 1px solid var(--line); padding: 70px 0 92px; display: grid; grid-template-columns: 205px minmax(0, 1fr); column-gap: 56px; }
-    .section-index { display: flex; gap: 12px; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; padding-top: 7px; }
-    .section-index span:first-child { opacity: .55; }
-    .section-body h2 { font-size: 27px; letter-spacing: -.045em; margin: 0 0 33px; font-weight: 750; }
-    .abstract { font-size: 16px; line-height: 2.05; letter-spacing: -.025em; color: #374743; word-break: keep-all; }
-    .abstract p { margin: 0 0 23px; }
-    .abstract p:last-child { margin-bottom: 0; }
-    .keywords { margin-top: 47px; padding-top: 28px; border-top: 1px solid var(--line); display: flex; align-items: flex-start; gap: 23px; }
-    .keywords-label { min-width: 83px; padding-top: 9px; color: var(--secondary); font-size: 12px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
-    .tag-list { display: flex; gap: 9px; flex-wrap: wrap; }
-    .tag { border: 1px solid #cadbd1; background: var(--accent-light); color: #245b49; border-radius: 100px; padding: 8px 13px; font-size: 12px; font-weight: 650; white-space: nowrap; }
-    footer { border-top: 1px solid var(--line); min-height: 90px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: #75827d; }
-    .footer-em { color: #52665e; font-weight: 700; }
-    @media (max-width: 800px) {
-      .page { padding: 0 26px; }
-      .topbar { min-height: 72px; }
-      .hero { padding: 77px 0 66px; }
-      .hero-bottom { margin-top: 40px; }
-      .content { grid-template-columns: 1fr; padding-top: 48px; gap: 27px; }
-      .section-body h2 { margin-bottom: 22px; }
-    }
-    @media (max-width: 480px) {
-      .page { padding: 0 21px; }
-      .top-note { font-size: 10px; }
-      .brand { font-size: 12px; }
-      .hero { padding: 63px 0 55px; }
-      h1 { font-size: 33px; letter-spacing: -.055em; line-height: 1.4; }
-      .abstract { font-size: 15px; line-height: 1.95; }
-      .keywords { flex-direction: column; gap: 13px; }
-      footer { min-height: 86px; align-items: flex-start; justify-content: center; flex-direction: column; gap: 6px; }
+    body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif; font-size: 16px; line-height: 1.75; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .page { max-width: var(--max-width); margin: 0 auto; padding: 0 40px; }
+    [lang="ko"] { word-break: keep-all; }
+
+    nav { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+    nav .page { display: flex; gap: 24px; overflow-x: auto; }
+    nav a { padding: 15px 0; color: var(--secondary); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    nav a:hover { color: var(--accent); }
+
+    .hero { padding: 68px 0 56px; }
+    .kind { margin: 0; color: var(--accent); font-size: 15px; font-weight: 700; }
+    h1 { margin: 14px 0 16px; max-width: 940px; font-size: clamp(29px, 4vw, 46px); line-height: 1.22; letter-spacing: -.03em; font-weight: 750; text-wrap: balance; }
+    .ko-title { margin: 0; max-width: 860px; color: var(--secondary); font-size: clamp(16px, 1.8vw, 20px); line-height: 1.6; }
+    .byline { margin: 26px 0 0; font-size: 15px; color: var(--secondary); }
+    .byline strong { color: var(--text); font-size: 17px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 40px; }
+    .actions a { padding: 9px 17px; border: 1px solid var(--accent); border-radius: 8px; font-size: 14.5px; font-weight: 650; text-decoration: none; }
+    .actions a:first-child { background: var(--accent); color: var(--paper); }
+
+    section { padding: 56px 0 60px; border-top: 1px solid var(--line); scroll-margin-top: 50px; }
+    h2 { margin: 0 0 24px; font-size: 29px; line-height: 1.3; letter-spacing: -.025em; font-weight: 750; }
+    h3 { margin: 46px 0 12px; font-size: 20px; line-height: 1.4; letter-spacing: -.01em; font-weight: 700; }
+    p, .text { max-width: 760px; }
+    p { margin: 0 0 17px; }
+    ul, ol { max-width: 760px; margin: 0 0 18px; padding-left: 22px; }
+    li { margin-bottom: 9px; }
+
+    figure { margin: 30px 0 36px; }
+    figure img, figure video { display: block; width: 100%; height: auto; }
+    figure > img, figure > a > img, figure > video, .plate { background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+    figcaption { margin-top: 11px; max-width: 760px; color: var(--secondary); font-size: 14px; line-height: 1.6; }
+    .row { display: grid; gap: 12px; }
+    .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cell img { border-radius: 4px; }
+    .cell span { display: block; margin-top: 6px; font-size: 13.5px; line-height: 1.45; color: var(--secondary); }
+    .medium { max-width: 760px; }
+    .narrow { max-width: 600px; }
+
+    .table { overflow-x: auto; margin: 22px 0 32px; }
+    table { width: 100%; min-width: 620px; border-collapse: collapse; background: var(--paper); font-size: 14.5px; font-variant-numeric: tabular-nums; }
+    caption { padding-bottom: 10px; text-align: left; color: var(--secondary); font-size: 14px; }
+    th, td { padding: 9px 13px; border-bottom: 1px solid var(--line); text-align: right; line-height: 1.45; }
+    th:first-child, td:first-child { text-align: left; }
+    thead th { border-bottom: 1.5px solid var(--text); font-size: 13px; vertical-align: bottom; }
+    tbody th { font-weight: 500; }
+    .ours th, .ours td { background: var(--accent-light); font-weight: 700; }
+    .left td, .left th { text-align: left; }
+
+    .eq { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 40px; margin: 6px 0 22px; padding: 10px 0; max-width: 760px; font-size: 19px; }
+    details { max-width: 760px; margin-top: 26px; padding: 15px 19px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; }
+    summary { cursor: pointer; font-weight: 650; }
+    details p { margin: 14px 0 0; }
+    footer { padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--secondary); font-size: 14px; }
+
+    .refs { font-size: 14.5px; line-height: 1.6; }
+    @media (max-width: 700px) {
+      .page { padding: 0 20px; }
+      .hero { padding: 44px 0 36px; }
+      section { padding: 42px 0 44px; }
+      .two { grid-template-columns: 1fr; }
+      .three { gap: 7px; }
+      nav .page { gap: 19px; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      nav, .actions { display: none; }
+      body { background: #fff; font-size: 9.5pt; line-height: 1.45; }
+      .page { max-width: none; padding: 0; }
+      .hero { padding: 0 0 12px; }
+      h1 { font-size: 21pt; margin: 6px 0 8px; }
+      h2 { font-size: 15pt; margin-bottom: 9px; }
+      h3 { font-size: 11.5pt; margin: 14px 0 5px; }
+      p, ul, ol { max-width: none; margin-bottom: 8px; }
+      li { margin-bottom: 3px; }
+      section { padding: 14px 0 12px; }
+      figure { max-width: 115mm; margin: 10px 0 12px; }
+      figure.medium, figure.narrow { max-width: 90mm; }
+      .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .table { margin: 8px 0 12px; }
+      table { font-size: 8.5pt; }
+      th, td { padding: 3px 7px; }
+      figcaption, .cell span { font-size: 8pt; line-height: 1.4; }
+      .eq { font-size: 11pt; margin: 0 0 6px; padding: 4px 0; }
+      figure, table { break-inside: avoid; }
+      h2, h3 { break-after: avoid; }
+    }
   </style>
 </head>
 <body>
-  <div class="page">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">R2S</span><span>Camera Alignment Research</span></div>
-      <div class="top-note">Research Overview</div>
+  <nav aria-label="Sections">
+    <div class="page">
+      <a href="#abstract">Abstract</a><a href="#motivation">Motivation</a><a href="#method">Method</a><a href="#results">Results</a><a href="#demo">Demo</a><a href="#downloads">Downloads</a><a href="#links">Related sites</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <header class="hero">
+      <p class="kind">Master's thesis, February 2027</p>
+      <h1>Bayesian Optimization for Digital Twin Camera Pose and Focal Length Estimation via Visual-Geometric Alignment</h1>
+      <p class="ko-title" lang="ko">시각적·기하학적 정렬 평가 기반 베이지안 최적화를 통한 디지털트윈 카메라 포즈 및 초점거리 정밀 추정 기법</p>
+      <p class="byline"><strong>Eun-Seong Ko <span lang="ko">(고은성)</span></strong><br />Department of Information Convergence Engineering, Graduate School, Pusan National University<br />Advisor: Prof. Won-Suk Kim</p>
+      <div class="actions">
+        <a href="files/thesis_ko_eunseong.pdf">Thesis (PDF, Korean)</a>
+        <a href="#demo">Demo video</a>
+        <a href="files/lin_557_initial_cameras.txt">Testing data</a>
+        <a href="#downloads">Code</a>
+      </div>
     </header>
 
-    <main>
-      <section class="hero" aria-labelledby="paper-title">
-        <div class="eyebrow">Digital Twin · Real-to-Sim</div>
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <p>Accurate alignment between real and virtual cameras is essential for spatial consistency in digital twin systems. Two things make it hard: the twin differs from reality in appearance and geometry, and the initial camera pose and focal length are uncertain. Digital twins also range from detailed textured meshes to models that contain geometry only, so an alignment method has to work across different model representations.</p>
+      <p>This thesis proposes a render-and-compare method that jointly refines camera pose and focal length. Alignment error combines pretrained visual features with surface normals, and the weight between them adapts to scene depth and search range. Gaussian-process Bayesian optimization is combined with random candidate generation in a coarse-to-fine search that selects and merges several search paths.</p>
+      <p>On the LaMAR LIN and UAVD4L-LoD datasets the method reaches the highest alignment success rate among the compared methods. Against the existing method with the lowest mean position error on each dataset, it reduces that error from 1.59 m to 0.71 m (55.3%) on LaMAR LIN and from 2.94 m to 1.67 m (43.2%) on UAVD4L-LoD.</p>
+      <details lang="ko">
+        <summary>국문 요약</summary>
+        <p>최근 디지털트윈 기술에서 실제 카메라와 가상 카메라의 정밀한 정렬은 현실과 가상 공간 간의 일관성을 확보하기 위한 중요한 요소이다. 그러나 실제 환경과 디지털트윈 사이의 외형 및 기하학적 차이뿐만 아니라, 초기 카메라 위치와 방향 및 초점거리의 불확실성은 정렬 정확도를 저하시킬 수 있다. 특히 디지털트윈 모델은 텍스처가 포함된 상세 메시부터 기하학적 구조만으로 구성된 모델까지 다양한 형태로 제공되므로, 모델의 표현 특성과 초기 카메라 파라미터의 불확실성에 대응할 수 있는 정렬 방법이 필요하다.</p>
+        <p>본 논문에서는 실제 영상과 디지털트윈의 렌더링 결과를 비교하는 Render-and-Compare 방식에 기반하여 카메라의 위치, 회전 및 초점거리를 공동으로 정밀화하는 방법을 제안한다. 사전학습된 시각적 특징과 표면 법선 기반 기하학적 정보를 결합하여 정렬 오차를 평가하고, 장면 깊이와 탐색 범위를 고려하여 두 평가 정보의 가중치를 적응적으로 조절한다. 또한 베이지안 최적화 기반의 단계적 탐색 전략을 통해 카메라 파라미터를 정밀화하며, 이 과정에서 가우시안 프로세스의 후보 제안과 무작위 후보 생성을 결합하고 복수의 탐색 경로를 적응적으로 선택·통합한다.</p>
+        <p>실험 결과, 제안 방법은 LaMAR LIN과 UAVD4L-LoD 데이터셋에서 각각 가장 높은 정렬 성공률을 달성하였다. 또한 각 데이터셋에서 평균 위치 오차가 가장 낮은 기존 방법과 비교하여 LaMAR LIN에서는 1.59m에서 0.71m로, UAVD4L-LoD에서는 2.94m에서 1.67m로 각각 약 55.3%와 43.2% 감소시켰으며, 회전 및 초점거리 추정에서도 가장 낮은 평균 오차를 달성하였다.</p>
+      </details>
+    </section>
 
-        <!-- ================= 논문 제목 수정 ================= -->
-        <h1 id="paper-title">정밀 Real-to-Sim 카메라 정렬을 위한<br class="optional-break" /> 디지털트윈 시뮬레이터 기반 카메라 파라미터 탐색</h1>
-        <p class="english-title">Fine-Grained Real-to-Sim Camera Alignment via Digital Twin Simulator-Based Camera Parameter Search</p>
-        <!-- ================================================ -->
-
-        <div class="hero-bottom">
-          <span class="hero-label">Research Focus</span><span class="dot" aria-hidden="true"></span>
-          <span class="hero-category">Camera Pose Estimation &amp; Parameter Refinement</span>
+    <section id="motivation">
+      <h2>Motivation</h2>
+      <p>A digital twin becomes useful for monitoring when a live camera image can be tied to 3D coordinates in the twin. In wildfire response, the view of a drone camera has to match the view in the 3D terrain model before a fire seen in the image can be placed on the map. In a factory, a CCTV camera has to match its virtual counterpart before a worker's position or a hazard can be tracked in 3D.</p>
+      <figure>
+        <div class="row two">
+          <div class="cell"><img src="images/motivation-thermal.jpg" alt="Thermal image of a wildfire taken by a drone" width="634" height="336" /><span>Drone thermal image</span></div>
+          <div class="cell"><img src="images/motivation-gis.jpg" alt="Same hillside in a GIS-based digital twin" width="635" height="333" /><span>GIS-based digital twin</span></div>
+          <div class="cell"><img src="images/motivation-cctv.jpg" alt="CCTV image of an industrial cutting bed" width="800" height="450" /><span>Industrial CCTV image</span></div>
+          <div class="cell"><img src="images/motivation-cctv-twin.jpg" alt="Same industrial site in the digital twin" width="800" height="450" /><span>Digital twin of the same site</span></div>
         </div>
-      </section>
+        <figcaption>Two applications that need a real camera and a virtual camera to share the same viewpoint.</figcaption>
+      </figure>
 
-      <section class="content" aria-labelledby="abstract-title">
-        <div class="section-index"><span>01</span><span>Research Abstract</span></div>
-        <div class="section-body">
-          <h2 id="abstract-title">연구 개요</h2>
+      <h3>What makes the alignment difficult</h3>
+      <ul>
+        <li><strong>Focal length is often unknown.</strong> Most visual localization work assumes known intrinsics and estimates only the 6-DoF pose. A wrong focal length leaves the image misaligned even when the pose is right, and moving along the optical axis looks much like changing the focal length.</li>
+        <li><strong>Twins carry different information.</strong> A photogrammetry or laser-scan mesh has color and texture. A CAD or level-of-detail (LoD) city model may have only shape. A score that works on one can fail on the other.</li>
+        <li><strong>The search is expensive and has local minima.</strong> Every candidate camera needs a render and a feature comparison, and repeated structures give similar scores at different poses.</li>
+      </ul>
+      <figure class="medium">
+        <img src="images/fig-real-gt-init.jpg" alt="Three views of a street: real photo, render at the true camera, render at the initial camera" width="701" height="308" />
+        <figcaption>Left to right: real photo, twin rendered at the ground-truth camera, twin rendered at the initial camera. Even at the correct camera, the twin does not look identical to the photo.</figcaption>
+      </figure>
 
-          <!-- ================= 논문 내용 수정 ================= -->
-          <div class="abstract">
-            <p>Digital Twin에서 실제 카메라 영상과 가상환경을 연계하기 위해서는 실제 카메라의 위치와 방향, 촬영 파라미터를 가상 카메라에 정확하게 반영해야 한다. 기존 Visual Localization 기술을 이용하면 실제 영상으로부터 카메라의 대략적인 위치와 자세를 추정할 수 있지만, 초기 추정 오차와 실제 영상·시뮬레이션 사이의 차이로 인해 정밀한 Real-to-Sim Camera Alignment에는 추가적인 보정이 필요하다.</p>
-            <p>본 연구는 Digital Twin Simulator를 활용한 카메라 파라미터 탐색을 통해 실제 카메라와 가상 카메라의 정렬 정확도를 높이는 방법을 연구한다. 먼저 영상 기반 위치 추정 기술로 초기 Camera Pose를 획득한 후, 시뮬레이션 환경에서 카메라의 위치·회전 및 촬영 파라미터를 변화시켜 다양한 기준 영상과 파라미터 데이터를 생성한다. 이를 활용해 실제 영상과 가장 잘 일치하는 카메라 파라미터를 탐색하고, 초기 추정 결과를 정밀하게 보정하는 것을 목표로 한다. 다양한 3D 환경과 실제 영상 데이터를 활용하여 정렬 정확도 및 일반화 가능성을 평가할 계획이다.</p>
-          </div>
-          <!-- ================================================ -->
+      <h3>Contributions</h3>
+      <ol>
+        <li>A search method that refines position, rotation and focal length together (7 degrees of freedom), using a focal length estimated from the single photo to set the search range.</li>
+        <li>An alignment score that normalizes and combines visual and geometric errors, with a weight that follows scene depth and search range.</li>
+        <li>A search strategy that adds Gaussian-process proposals with Thompson sampling, multiple starting points and coarse-to-fine stages to random candidate generation, within a fixed render budget.</li>
+      </ol>
+      <p>The method needs one photo, a 3D scene model and a rough initial camera. It does not need per-scene training or explicit point correspondences.</p>
+    </section>
 
-          <!-- ================= 키워드 수정 ================= -->
-          <div class="keywords">
-            <span class="keywords-label">Keywords</span>
-            <div class="tag-list" aria-label="연구 키워드">
-              <span class="tag">Digital Twin</span>
-              <span class="tag">Real-to-Sim</span>
-              <span class="tag">Camera Alignment</span>
-              <span class="tag">Camera Pose Estimation</span>
-            </div>
-          </div>
-          <!-- ================================================ -->
+    <section id="method">
+      <h2>Method</h2>
+      <figure>
+        <a href="images/fig-pipeline.png"><img src="images/fig-pipeline.png" alt="Pipeline diagram: prior extraction with MoGe-2, three-stage search over the digital twin, and a loop of candidate generation, rendering and alignment scoring" width="1280" height="720" /></a>
+        <figcaption>Overall pipeline (labels in Korean). Left: MoGe-2 estimates focal length, surface normals and depth from the photo. Top: the search runs in coarse, mid and fine stages from several starting points. Bottom: each step generates candidates, renders the twin, and scores the alignment; the best candidate becomes the center of the next step.</figcaption>
+      </figure>
+
+      <h3>1. Visual alignment score</h3>
+      <p>The photo and the render pass through the same pretrained CosPlace network (ResNet-18). The score is the mean distance between their L2-normalized feature maps. Early search uses features up to Layer 3 for overall similarity; later stages use features up to Layer 2 and a higher input resolution for detail.</p>
+      <figure class="narrow">
+        <img class="plate" src="images/fig-visual.png" alt="Photo and render go through a CosPlace feature encoder and the distance between features is measured" width="1300" height="688" loading="lazy" />
+        <figcaption>Visual score: distance between CosPlace features of the photo and the render.</figcaption>
+      </figure>
+
+      <h3>2. Geometric alignment score</h3>
+      <p>Surface normals do not depend on color or texture. MoGe-2 estimates normals from the photo, and the render's normals are computed from its depth map. The score is the fraction of valid pixels where the two directions differ by more than 30°.</p>
+      <figure class="medium">
+        <div class="row three">
+          <div class="cell"><img src="images/normal-photo.jpg" alt="Surface normal map estimated from the photo" width="306" height="408" loading="lazy" /><span>Normals from the photo</span></div>
+          <div class="cell"><img src="images/normal-render.jpg" alt="Surface normal map computed from the rendered depth" width="306" height="408" loading="lazy" /><span>Normals from the rendered depth</span></div>
+          <div class="cell"><img src="images/normal-error.jpg" alt="Pixels where the normals disagree, marked in red" width="325" height="434" loading="lazy" /><span>Difference above 30° (red)</span></div>
         </div>
-      </section>
-    </main>
+      </figure>
 
-    <footer><span class="footer-em">Real-to-Sim Camera Alignment</span><span>Research concept · Work in progress</span></footer>
-  </div>
+      <h3>3. Adaptive combination</h3>
+      <p>The geometric score is reliable only when the views are already roughly aligned, while the visual score still gives direction when they are far apart. Both scores are normalized with a robust z-score (median and MAD) and combined with a weight <i>w<sub>s</sub></i> for each stage <i>s</i>:</p>
+      <div class="eq">
+        <math><mrow><mi>E</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>w</mi><mi>s</mi></msub><mo>)</mo><mspace width=".2em"/><mi>z</mi><mo>(</mo><msub><mi>L</mi><mtext>visual</mtext></msub><mo>)</mo><mo>+</mo><msub><mi>w</mi><mi>s</mi></msub><mspace width=".2em"/><mi>z</mi><mo>(</mo><msub><mi>L</mi><mtext>geo</mtext></msub><mo>)</mo></mrow></math>
+        <math><mrow><msub><mi>w</mi><mi>s</mi></msub><mo>=</mo><mi>erf</mi><mo>(</mo><mfrac><mi>h</mi><mrow><msqrt><mn>2</mn></msqrt><mspace width=".15em"/><msub><mi>σ</mi><mi>s</mi></msub></mrow></mfrac><mo>)</mo></mrow></math>
+        <math><mrow><mi>h</mi><mo>=</mo><mfrac><mrow><mi>p</mi><mspace width=".15em"/><msub><mi>d</mi><mtext>med</mtext></msub></mrow><msub><mi>f</mi><mn>0</mn></msub></mfrac></mrow></math>
+      </div>
+      <p>Here <i>h</i> is the camera movement that shifts the image by a reference of <i>p</i> pixels at the median scene depth <i>d</i><sub>med</sub>, <i>f</i><sub>0</sub> is the initial focal length, and <i>σ<sub>s</sub></i> is the position search range of the stage. The geometric weight is therefore low when the search is wide or the scene is close, and grows as the search narrows.</p>
+
+      <h3>4. Search with Bayesian optimization</h3>
+      <p>Random perturbation around the best candidate, as in MC-Loc, keeps the search diverse. On top of it, a Gaussian process learns the relation between the seven camera parameters and the score from the candidates evaluated so far. Thompson sampling then picks promising candidates from a pool of 768 near the current best. Half of the new candidates in each step come from the Gaussian process and half from random perturbation. Every proposed candidate is rendered and scored; the prediction never replaces the evaluation.</p>
+      <figure class="medium">
+        <img src="images/fig-bo.png" alt="Loop: evaluation history, Gaussian process, local sampling, Thompson sampling, render and evaluate, update" width="1280" height="535" loading="lazy" />
+        <figcaption>Candidate proposal based on Bayesian optimization.</figcaption>
+      </figure>
+
+      <h3>5. Multiple search paths</h3>
+      <p>The search starts from three positions: the given one and one shifted to each side. Halfway through the first stage the best two paths are kept, and they are merged if they have reached nearly the same place. After the second stage one path remains, and the final stage spends its whole budget there.</p>
+      <div class="table">
+        <table>
+          <caption>Search settings. The total budget is 5,200 renders per photo.</caption>
+          <thead><tr><th scope="col">Stage</th><th scope="col">Position range</th><th scope="col">Focal length (log std.)</th><th scope="col">Steps × candidates</th><th scope="col">Search paths</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1. Coarse, first half</th><td>1.2 m</td><td>fixed</td><td>10 × 52</td><td>3</td></tr>
+            <tr><th scope="row">1. Coarse, second half</th><td>1.2 m</td><td>fixed</td><td>10 × 26</td><td>up to 2</td></tr>
+            <tr><th scope="row">2. Mid</th><td>0.4 m</td><td>0.03</td><td>30 × 40</td><td>up to 2</td></tr>
+            <tr><th scope="row">3. Fine</th><td>0.15 m</td><td>0.02</td><td>60 × 32</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="results">
+      <h2>Results</h2>
+      <h3 style="margin-top:0">Experimental setup</h3>
+      <p>The two datasets were chosen because their twins carry different information: one has color, the other has shape only.</p>
+      <div class="table">
+        <table class="left">
+          <thead><tr><th scope="col"></th><th scope="col">LaMAR LIN</th><th scope="col">UAVD4L-LoD (inTraj)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Photos</th><td>557 phone photos</td><td>804 oblique drone photos</td></tr>
+            <tr><th scope="row">Digital twin</th><td>Laser-scanned mesh with vertex colors, simplified to 10 cm</td><td>LoD3 building model without texture, ground added</td></tr>
+            <tr><th scope="row">Initial pose</th><td>Ground truth perturbed by 5 m and 10°</td><td>GPS and attitude recorded with the dataset</td></tr>
+            <tr><th scope="row">Initial focal length</th><td colspan="2">Ground truth multiplied by a random log-normal factor, given to all compared methods</td></tr>
+            <tr><th scope="row">Success criterion</th><td>Within 1 m and 5°</td><td>Within 2 m and 2°</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>From the 605 public LIN validation photos, 48 were excluded after inspection because the mesh was damaged at the ground-truth view.</p>
+
+      <h3>Comparison with existing methods</h3>
+      <div class="table">
+        <table>
+          <caption>LaMAR LIN, 557 photos. Success is higher-better; all errors are lower-better.</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">Success (%)<br />≤1 m, ≤5°</th><th scope="col">Mean position error (m)</th><th scope="col">Mean rotation error (°)</th><th scope="col">Mean focal error (%)</th><th scope="col">Focal error &gt;10% (%)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MC-Loc</th><td>57.1</td><td>1.84</td><td>3.74</td><td>12.57</td><td>37.0</td></tr>
+            <tr><th scope="row">CMA-ES</th><td>76.1</td><td>1.59</td><td>3.85</td><td>10.55</td><td>19.2</td></tr>
+            <tr><th scope="row">MatchCityLoc</th><td>33.0</td><td>3.28</td><td>6.26</td><td>33.63</td><td>56.9</td></tr>
+            <tr><th scope="row">MINIMA-RoMa + PnP</th><td>80.4</td><td>3.45</td><td>7.96</td><td>41.54</td><td>17.1</td></tr>
+            <tr class="ours"><th scope="row">Proposed</th><td>84.2</td><td>0.71</td><td>1.76</td><td>3.43</td><td>8.3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table">
+        <table>
+          <caption>UAVD4L-LoD, 804 photos.</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">Success (%)<br />≤2 m, ≤2°</th><th scope="col">Mean position error (m)</th><th scope="col">Mean rotation error (°)</th><th scope="col">Mean focal error (%)</th><th scope="col">Focal error &gt;10% (%)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MC-Loc</th><td>2.4</td><td>6.20</td><td>1.80</td><td>6.62</td><td>10.3</td></tr>
+            <tr><th scope="row">CMA-ES</th><td>23.3</td><td>4.57</td><td>1.46</td><td>4.95</td><td>6.8</td></tr>
+            <tr><th scope="row">PlanarCityLoc</th><td>10.1</td><td>9.00</td><td>1.95</td><td>11.83</td><td>37.3</td></tr>
+            <tr><th scope="row">MatchCityLoc</th><td>10.2</td><td>3.02</td><td>0.52</td><td>2.91</td><td>0.5</td></tr>
+            <tr><th scope="row">MINIMA-RoMa + PnP</th><td>10.3</td><td>2.94</td><td>0.56</td><td>2.85</td><td>0.5</td></tr>
+            <tr class="ours"><th scope="row">Proposed</th><td>69.7</td><td>1.67</td><td>0.47</td><td>1.24</td><td>0.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>MC-Loc and CMA-ES were extended to search focal length as well. On the colored LIN mesh, matching works well when it finds enough correspondences, but its failures are large, which shows in the mean errors. On the untextured LoD model the success rate of every compared method falls below 25%, while the proposed method reaches 69.7%.</p>
+      <figure>
+        <div class="row two">
+          <div class="cell"><img class="plate" src="images/curve-lin.png" alt="Success rate against position error threshold on LIN for five methods" width="948" height="720" loading="lazy" /></div>
+          <div class="cell"><img class="plate" src="images/curve-uavd4l.png" alt="Success rate against position error threshold on UAVD4L-LoD for six methods" width="948" height="720" loading="lazy" /></div>
+        </div>
+        <figcaption>Success rate as the position threshold changes: LIN (left) and UAVD4L-LoD (right). On LIN, MINIMA-RoMa + PnP and CMA-ES are better at the tightest thresholds; the proposed method leads as the threshold grows.</figcaption>
+      </figure>
+
+      <h3>Effect of the combined score</h3>
+      <p>Which score works depends on the twin. Visual features alone do best on the colored mesh and poorly on the LoD model; normals alone show the opposite. The combined score stays close to the better single score on LIN and slightly exceeds it on UAVD4L-LoD, without choosing a score for each dataset.</p>
+      <div class="table">
+        <table>
+          <caption>Same search, different score.</caption>
+          <thead><tr><th scope="col">Score</th><th scope="col">LIN success (%)</th><th scope="col">LIN position error (m)</th><th scope="col">UAVD4L-LoD success (%)</th><th scope="col">UAVD4L-LoD position error (m)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Visual only</th><td>86.0</td><td>0.62</td><td>21.8</td><td>4.09</td></tr>
+            <tr><th scope="row">Normals only</th><td>32.1</td><td>3.84</td><td>68.7</td><td>1.73</td></tr>
+            <tr class="ours"><th scope="row">Combined (proposed)</th><td>84.2</td><td>0.71</td><td>69.7</td><td>1.67</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The average geometric weight rises from 0.10 to 0.30 to 0.65 over the three stages on LIN. On UAVD4L-LoD, where the scene is much farther away, it starts at 0.73 and reaches 1.00.</p>
+
+      <h3>Effect of Bayesian optimization</h3>
+      <p>With the same render budget, adding Gaussian-process proposals improves both the original MC-Loc search and the proposed framework. Going from 50% to 100% matters far less than using them at all.</p>
+      <div class="table">
+        <table>
+          <caption>Success rate (%) by share of candidates proposed by the Gaussian process.</caption>
+          <thead><tr><th scope="col">Search</th><th scope="col">Dataset</th><th scope="col">0%</th><th scope="col">50%</th><th scope="col">100%</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MC-Loc</th><td>LIN</td><td>57.1</td><td>69.7</td><td>68.9</td></tr>
+            <tr><th scope="row">MC-Loc</th><td>UAVD4L-LoD</td><td>2.4</td><td>18.3</td><td>20.8</td></tr>
+            <tr><th scope="row">Proposed framework</th><td>LIN</td><td>76.5</td><td><strong>84.2</strong></td><td>85.1</td></tr>
+            <tr><th scope="row">Proposed framework</th><td>UAVD4L-LoD</td><td>49.1</td><td><strong>69.7</strong></td><td>72.3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Bold marks the 50% setting used in the comparison tables above.</p>
+
+      <h3>Qualitative results</h3>
+      <figure class="medium">
+        <a href="images/qual-lin.jpg"><img src="images/qual-lin.jpg" alt="Grid of LIN examples: query, ground truth, initial pose, MC-Loc, CMA-ES and proposed" width="1558" height="2129" loading="lazy" /></a>
+        <figcaption>LaMAR LIN. Each row shows the photo, then the twin rendered at the ground-truth, initial, MC-Loc, CMA-ES and proposed cameras. Select the figure to open it at full size.</figcaption>
+      </figure>
+      <figure>
+        <a href="images/qual-uavd4l-1.jpg"><img src="images/qual-uavd4l-1.jpg" alt="Grid of UAVD4L-LoD examples with building outlines projected on the photo for each method" width="2000" height="1763" loading="lazy" /></a>
+        <figcaption>UAVD4L-LoD. Building outlines are projected onto the photo: blue at the ground-truth camera, red at the estimated camera. Where the estimate is accurate, the red lines disappear under the blue ones. <a href="images/qual-uavd4l-2.jpg">More examples</a></figcaption>
+      </figure>
+
+      <h3>Conclusion and limitations</h3>
+      <p>Combining visual and geometric evidence with a Bayesian-optimized, multi-path search aligns a real camera to both a colored mesh and an untextured LoD model without per-scene training. The result still depends on the initial pose and the search range, so a wider set of initial errors and search settings needs testing. Future work will extend the experiments to industrial sites and apply the method to drone and CCTV systems.</p>
+    </section>
+
+    <section id="demo">
+      <h2>Demo</h2>
+      <figure style="margin-top:0">
+        <video controls preload="metadata" poster="images/demo-poster.jpg" width="1200" height="720">
+          <source src="files/demo.mp4" type="video/mp4" />
+          <a href="files/demo.mp4">Download the demo video (MP4)</a>
+        </video>
+        <figcaption>Two LaMAR LIN photos aligned with the proposed method at the full budget of 5,200 renders. The video shows the best candidate at each step of the search path that was finally selected. “Initial camera” is the given pose and focal length; the search itself starts from the focal length estimated by MoGe-2. Both examples are successes; the success rate over all 557 photos is 84.2%.</figcaption>
+      </figure>
+    </section>
+
+    <section id="downloads">
+      <h2>Downloads</h2>
+      <ul>
+        <li><a href="files/thesis_ko_eunseong.pdf">Thesis</a> (PDF, 2.7 MB). Korean, with an English abstract.</li>
+        <li>Source code: the repository is private for now. Access is available on request through <a href="https://github.com/KoEunseong">github.com/KoEunseong</a>.</li>
+        <li><a href="files/demo.mp4">Demo video</a> (MP4, 1.9 MB, 40 s).</li>
+        <li><a href="files/lin_557_initial_cameras.txt">Testing data</a> (text, 76 KB). The 557 LaMAR LIN photo names used in the evaluation, with the perturbed initial pose and focal length given to every method. Photos, meshes and ground truth come from the dataset sites below.</li>
+      </ul>
+    </section>
+
+    <section id="links">
+      <h2>Related sites</h2>
+      <ul>
+        <li><a href="https://lamar.ethz.ch/">LaMAR benchmark</a>: source of the LIN scene, photos and laser-scanned mesh</li>
+        <li><a href="https://github.com/RingoWRW/UAVD4L">UAVD4L</a> and <a href="https://github.com/VictorZoo/LoD-Loc">LoD-Loc</a>: drone photos and the LoD3 city model</li>
+        <li><a href="https://github.com/ga1i13o/mcloc_poseref">MC-Loc</a>: the render-and-compare baseline this work builds on</li>
+        <li><a href="https://github.com/gmberton/CosPlace">CosPlace</a>: pretrained visual features</li>
+        <li><a href="https://github.com/microsoft/MoGe">MoGe-2</a>: focal length, depth and normals from a single photo</li>
+        <li><a href="https://github.com/Parskatt/RoMa">RoMa</a> and <a href="https://github.com/LSXI7/MINIMA">MINIMA</a>: matching baselines</li>
+      </ul>
+    </section>
+
+    <section id="references">
+      <details>
+        <summary>References</summary>
+        <p>Main references; the full list of 38 is in the thesis.</p>
+      <ol class="refs">
+        <li>R. Hartley and A. Zisserman, <i>Multiple View Geometry in Computer Vision</i>, 2nd ed., Cambridge University Press, 2004.</li>
+        <li>G. Trivigno, C. Masone, B. Caputo, and T. Sattler, "The unreasonable effectiveness of pre-trained features for camera pose refinement," in <i>Proc. CVPR</i>, pp. 12786–12798, 2024.</li>
+        <li>G. Ponimatkin, Y. Labbé, B. Russell, M. Aubry, and J. Sivic, "Focal length and object pose estimation via render and compare," in <i>Proc. CVPR</i>, pp. 3825–3834, 2022.</li>
+        <li>J. Zhu et al., "LoD-Loc: Aerial visual localization using LoD 3D map with neural wireframe alignment," <i>NeurIPS</i>, vol. 37, pp. 119063–119098, 2024.</li>
+        <li>O. Dhaouadi et al., "MatchCityLoc: Aerial localization in LoD city models via surface normal matching," in <i>Proc. WACV</i>, 2027 (accepted).</li>
+        <li>O. Dhaouadi et al., "PlanarCityLoc: Breaking silhouette ambiguity in LoD aerial localization via 3D planes," in <i>Proc. WACV</i>, 2027 (accepted).</li>
+        <li>J. Edstedt, Q. Sun, G. Bökman, M. Wadenbäck, and M. Felsberg, "RoMa: Robust dense feature matching," in <i>Proc. CVPR</i>, pp. 19790–19800, 2024.</li>
+        <li>J. Ren, X. Jiang, Z. Li, D. Liang, X. Zhou, and X. Bai, "MINIMA: Modality invariant image matching," in <i>Proc. CVPR</i>, pp. 23059–23068, 2025.</li>
+        <li>G. Berton, C. Masone, and B. Caputo, "Rethinking visual geo-localization for large-scale applications," in <i>Proc. CVPR</i>, pp. 4878–4888, 2022.</li>
+        <li>R. Wang et al., "MoGe-2: Accurate monocular geometry with metric scale and sharp details," <i>NeurIPS</i>, vol. 38, pp. 40377–40408, 2025.</li>
+        <li>B. Shahriari, K. Swersky, Z. Wang, R. P. Adams, and N. de Freitas, "Taking the human out of the loop: A review of Bayesian optimization," <i>Proceedings of the IEEE</i>, vol. 104, no. 1, pp. 148–175, 2016.</li>
+        <li>N. Hansen and A. Ostermeier, "Completely derandomized self-adaptation in evolution strategies," <i>Evolutionary Computation</i>, vol. 9, no. 2, pp. 159–195, 2001.</li>
+        <li>D. Eriksson, M. Pearce, J. Gardner, R. D. Turner, and M. Poloczek, "Scalable global optimization via local Bayesian optimization," <i>NeurIPS</i>, vol. 32, pp. 5496–5507, 2019.</li>
+        <li>P.-E. Sarlin et al., "LaMAR: Benchmarking localization and mapping for augmented reality," in <i>Proc. ECCV</i>, pp. 686–704, 2022.</li>
+        <li>R. Wu, X. Cheng, J. Zhu, Y. Liu, M. Zhang, and S. Yan, "UAVD4L: A large-scale dataset for UAV 6-DoF localization," in <i>Proc. 3DV</i>, pp. 1574–1583, 2024.</li>
+      </ol>
+      </details>
+    </section>
+  </main>
+
+  <footer><div class="page">Eun-Seong Ko, Pusan National University. LaMAR and UAVD4L images belong to their respective dataset authors.</div></footer>
 </body>
 </html>
